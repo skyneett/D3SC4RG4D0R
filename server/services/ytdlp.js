@@ -16,6 +16,7 @@ let activeCount = 0;
 const MAX_CONCURRENT = Math.max(1, Number(process.env.MAX_CONCURRENT || 2));
 const MAX_FILESIZE_MB = Math.max(1, Number(process.env.MAX_FILESIZE_MB || 500));
 const JOB_TIMEOUT_MS = Math.max(1, Number(process.env.MAX_DOWNLOAD_MINUTES || 30)) * 60_000;
+const PROBE_TIMEOUT_MS = Math.max(1000, Number(process.env.BIN_PROBE_TIMEOUT_MS || 20_000));
 
 let binCache = { at: 0, value: null };
 
@@ -47,7 +48,7 @@ function probe(command, args) {
       resolve(value);
     };
 
-    const timer = setTimeout(() => finish(null), 5000);
+    const timer = setTimeout(() => finish(null), PROBE_TIMEOUT_MS);
 
     child.on('error', () => finish(null));
     child.stdout.on('data', (chunk) => {
@@ -86,6 +87,10 @@ export async function getBinaries(force = false) {
 
   binCache = { at: Date.now(), value };
   return value;
+}
+
+export function getBinarySnapshot() {
+  return binCache.value;
 }
 
 function friendlyYtdlpError(stderr = '') {

@@ -6,7 +6,7 @@ import {
   TMP_DIR,
   createJob,
   dumpInfo,
-  getBinaries,
+  getBinarySnapshot,
   getJob,
   publicState,
   queueStats,
@@ -155,18 +155,21 @@ router.get('/file/:id', asyncHandler(async (req, res) => {
   });
 }));
 
-router.get('/health', asyncHandler(async (_req, res) => {
-  const binaries = await getBinaries();
+router.get('/health', (_req, res) => {
+  const binaries = getBinarySnapshot();
   const stats = queueStats();
+  const checking = !binaries;
+  const ok = checking || binaries.ok;
 
-  res.status(binaries.ok ? 200 : 503).json({
-    ok: binaries.ok,
-    ytdlp: binaries.ytdlp,
-    ffmpeg: binaries.ffmpeg,
+  res.status(ok ? 200 : 503).json({
+    ok,
+    status: checking ? 'starting' : binaries.ok ? 'ok' : 'degraded',
+    ytdlp: checking ? 'checking' : binaries.ytdlp,
+    ffmpeg: checking ? 'checking' : binaries.ffmpeg,
     active: stats.active,
     queued: stats.queued,
     uptime: Math.round(process.uptime()),
   });
-}));
+});
 
 export default router;
