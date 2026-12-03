@@ -23,8 +23,7 @@ Una aplicación de escritorio para Windows que convierte enlaces de YouTube en a
 <a href="#descargar">Descargar</a> ·
 <a href="#la-interfaz">Interfaz</a> ·
 <a href="#c%C3%B3mo-funciona">Cómo funciona</a> ·
-<a href="#desarrollo">Desarrollo</a> ·
-<a href="#firma-de-c%C3%B3digo">Firma de código</a>
+<a href="#desarrollo">Desarrollo</a>
 
 </div>
 
@@ -51,7 +50,7 @@ Una aplicación de escritorio para Windows que convierte enlaces de YouTube en a
 También hay una **versión portable** sin instalación: `El-Descargador-Portable-1.0.0-x64.exe` (≈ 193 MB). Ambos archivos están en [Releases](https://github.com/skyneett/D3SC4RG4D0R/releases/latest).
 
 > [!IMPORTANT]
-> El ejecutable no está firmado digitalmente. Windows SmartScreen puede mostrar una advertencia la primera vez. Pulsa **Más información → Ejecutar de todas formas**. La firma de código es un proceso aparte y de pago; lo explico en [Firma de código](#firma-de-c%C3%B3digo).
+> El ejecutable no está firmado digitalmente. Windows SmartScreen puede mostrar una advertencia la primera vez. Pulsa **Más información → Ejecutar de todas formas**.
 
 ---
 
@@ -235,22 +234,6 @@ Probado en Windows x64 con Node.js 22.14, Electron 45.6.0, `yt-dlp 2026.11.23` y
 - `/api/info` devuelve metadatos reales.
 - Descarga MP3 verificada: 304.941 bytes, 19,005542 segundos.
 - Instalador NSIS y portable generados.
-- SmartScreen no se puede evitar sin firma de código.
-
----
-
-## Firma de código
-
-La firma Authenticode **no es obligatoria para ejecutar la app**, pero sí evita la advertencia inicial de SmartScreen y mejora la confianza de los usuarios. Normalmente cuesta dinero:
-
-| Opción | Coste orientativo | Notas |
-| --- | --- | --- |
-| Certificado OV | ≈ US$129–300 / año | Válido para distribución pública; la reputación se construye con el tiempo |
-| Certificado EV | ≈ US$349+ / año | Ya no evita SmartScreen al instante desde 2024 |
-| Azure Artifact Signing | ≈ US$9,99 / mes | Requiere elegibilidad por país y suscripción de Azure |
-| SignPath Foundation | Gratis para proyectos open source | Requiere licencia OSI y build automatizado; no configurado en este repo |
-
-Si quieres publicar sin advertencias desde el primer día, la ruta más razonable para un proyecto abierto es solicitar firma gratuita a [SignPath Foundation](https://signpath.org/) o usar un certificado OV. La firma no cambia el código de la app: solo identifica al publicador.
 
 ---
 
