@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "description": "Descargador de audio y video de YouTube con interfaz de libro antiguo.",
+  "author": "skyneett",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "concurrently -k -n API,WEB -c yellow,cyan \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "cross-env NODE_ENV=development nodemon server/index.js",
@@ -12,7 +14,11 @@
     "start": "cross-env NODE_ENV=production node server/index.js",
     "clean": "rimraf client/dist",
     "assets": "node scripts/generate-assets.mjs",
-    "setup": "npm install && npm --prefix client install"
+    "setup": "npm install && npm --prefix client install",
+    "fetch:binaries": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fetch-binaries.ps1",
+    "electron:build": "cross-env VITE_API_URL= VITE_BASE=/ npm run build",
+    "electron:dev": "npm run fetch:binaries && npm run electron:build && electron .",
+    "electron:dist": "npm run fetch:binaries && npm run electron:build && electron-builder --win"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -23,11 +29,65 @@
   "devDependencies": {
     "concurrently": "^9.1.2",
     "cross-env": "^7.0.3",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
     "nodemon": "^3.1.9",
     "rimraf": "^6.0.1",
     "sharp": "^0.33.5"
   },
   "engines": {
     "node": ">=20"
+  },
+  "build": {
+    "appId": "com.skyneett.eldescargador",
+    "productName": "El Descargador",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "release-app"
+    },
+    "files": [
+      "electron/**/*",
+      "server/**/*",
+      "client/dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/bin",
+        "to": "bin",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "asar": true,
+    "win": {
+      "icon": "resources/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "El Descargador",
+      "artifactName": "El-Descargador-Setup-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "El-Descargador-Portable-${version}-${arch}.${ext}"
+    }
   }
 }

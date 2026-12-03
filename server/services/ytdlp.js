@@ -6,7 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const TMP_DIR = path.resolve(__dirname, '..', 'tmp');
+export const TMP_DIR = process.env.DOWNLOAD_TMP_DIR
+  ? path.resolve(process.env.DOWNLOAD_TMP_DIR)
+  : path.resolve(__dirname, '..', 'tmp');
 
 export const jobs = new Map();
 const queue = [];

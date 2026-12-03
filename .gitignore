@@ -3,6 +3,8 @@ client/node_modules/
 client/dist/
 server/tmp/*
 !server/tmp/.gitkeep
+resources/bin/
+release*/
 .env
 *.log
 .DS_Store
