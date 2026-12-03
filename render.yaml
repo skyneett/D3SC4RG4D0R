@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: d3sc4rg4d0r-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CLIENT_ORIGIN
+        value: https://skyneett.github.io,http://localhost:5173,http://localhost:4173
+      - key: MAX_FILESIZE_MB
+        value: "200"
+      - key: MAX_CONCURRENT
+        value: "1"

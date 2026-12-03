@@ -1,0 +1,8 @@
+node_modules
+client
+.git
+.github
+.env
+*.log
+server/tmp
+README.md

@@ -1,0 +1,33 @@
+{
+  "name": "descargador-de-videos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Descargador de audio y video de YouTube con interfaz de libro antiguo.",
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB -c yellow,cyan \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "cross-env NODE_ENV=development nodemon server/index.js",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "cross-env NODE_ENV=production node server/index.js",
+    "clean": "rimraf client/dist",
+    "assets": "node scripts/generate-assets.mjs",
+    "setup": "npm install && npm --prefix client install"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "nodemon": "^3.1.9",
+    "rimraf": "^6.0.1",
+    "sharp": "^0.33.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
