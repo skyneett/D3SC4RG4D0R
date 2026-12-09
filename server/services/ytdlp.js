@@ -99,7 +99,10 @@ function friendlyYtdlpError(stderr = '') {
   const text = stderr.toLowerCase();
 
   if (text.includes('sign in to confirm') || text.includes('cookies')) {
-    return 'YouTube pide verificación para este video. Prueba con otro enlace.';
+    return 'El sitio pide verificación para este video. Prueba con otro enlace.';
+  }
+  if (text.includes("isn't available") || text.includes('not available to everyone') || text.includes('certain audiences')) {
+    return 'Esta publicación no está disponible para todos. Prueba con otra publicación pública.';
   }
   if (text.includes('private video')) {
     return 'Este video es privado.';
@@ -111,7 +114,7 @@ function friendlyYtdlpError(stderr = '') {
     return 'Este video no está disponible en tu región o fue eliminado.';
   }
   if (text.includes('unsupported url')) {
-    return 'El enlace no es compatible. Usa un video de YouTube.';
+    return 'El enlace no es compatible. Usa un enlace de YouTube, Instagram o X.';
   }
   if (text.includes('requested format is not available')) {
     return 'Ese formato no está disponible para este video. Prueba con otra calidad.';
@@ -120,7 +123,7 @@ function friendlyYtdlpError(stderr = '') {
     return 'El archivo supera el tamaño máximo permitido.';
   }
   if (text.includes('timed out') || text.includes('timeout')) {
-    return 'YouTube tardó demasiado en responder. Inténtalo de nuevo.';
+    return 'El sitio tardó demasiado en responder. Inténtalo de nuevo.';
   }
   if (text.includes('live event will begin')) {
     return 'La transmisión en vivo todavía no empezó.';
@@ -178,7 +181,7 @@ function collectProcess(command, args, { timeoutMs = 60_000, maxBytes = 30_000_0
         } catch {
           // El proceso ya terminó.
         }
-        finish(new Error('La respuesta de YouTube es demasiado grande.'));
+        finish(new Error('La respuesta del sitio es demasiado grande.'));
       }
     });
 
@@ -218,11 +221,11 @@ export async function dumpInfo(url) {
   try {
     data = JSON.parse(stdout);
   } catch {
-    throw new Error('YouTube devolvió una respuesta que no pudimos leer.');
+    throw new Error('El sitio devolvió una respuesta que no pudimos leer.');
   }
 
   if (!data || data._type === 'playlist' || !data.id) {
-    throw new Error('El enlace no parece ser un video individual de YouTube.');
+    throw new Error('El enlace no parece ser un video individual.');
   }
 
   return data;

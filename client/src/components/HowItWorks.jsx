@@ -5,7 +5,7 @@ const STEPS = [
   {
     numeral: 'I',
     title: 'Pega el enlace',
-    text: 'Copia la URL de un video individual de YouTube y déjala caer en la primera página del libro.',
+    text: 'Copia la URL de un video individual de YouTube, Instagram o X y déjala caer en la primera página del libro.',
     Icon: LinkIcon,
   },
   {

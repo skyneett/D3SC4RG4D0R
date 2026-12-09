@@ -23,8 +23,8 @@ function qualityLabel(format, quality) {
 }
 
 function Preview({ info, format, quality, compact = false }) {
-  const title = info?.title || 'Video de YouTube';
-  const uploader = info?.uploader || 'Canal de YouTube';
+  const title = info?.title || 'Video';
+  const uploader = info?.uploader || 'Autor';
   const duration = formatDuration(info?.duration);
   const FormatIcon = format === 'mp3' ? MusicIcon : FilmIcon;
   const thumbnail = info?.thumbnail || asset('cover.png');
@@ -149,7 +149,7 @@ function InspectingPanel() {
         <div className="skeleton-line w-2/5" />
       </div>
       <p className="mt-auto text-sm text-ink/50">
-        Estamos pidiendo a YouTube el título, la duración y la miniatura.
+        Estamos leyendo el título, la duración y la miniatura.
       </p>
     </div>
   );

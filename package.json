@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Descargador de audio y video de YouTube con interfaz de libro antiguo.",
+  "description": "Descargador de audio y video de YouTube, Instagram y X con interfaz de libro antiguo.",
   "author": "skyneett",
   "main": "electron/main.cjs",
   "scripts": {

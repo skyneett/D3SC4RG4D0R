@@ -62,7 +62,7 @@ export default function Hero({ playSound }) {
           <span className="italic text-leather">Conserva la imagen.</span>
         </h1>
         <p className="mt-5 max-w-md text-lg leading-relaxed text-ink-soft">
-          Pega un video de YouTube, elige audio o video y deja que el libro lo convierta en un
+          Pega un video de YouTube, Instagram o X, elige audio o video y deja que el libro lo convierta en un
           archivo tuyo. Sin cuentas, sin anuncios y sin dejar rastro.
         </p>
       </div>

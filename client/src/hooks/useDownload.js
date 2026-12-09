@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchInfo, startDownload, subscribeProgress } from '../lib/api.js';
-import { looksLikeYouTube } from '../lib/youtube.js';
+import { looksLikeMedia } from '../lib/media.js';
 
 const DEFAULT_MP3 = '320K';
 const DEFAULT_MP4 = 'best';
@@ -41,7 +41,7 @@ export function useDownload() {
   }, []);
 
   const inspect = useCallback(async (target) => {
-    if (!target || !looksLikeYouTube(target)) return null;
+    if (!target || !looksLikeMedia(target)) return null;
 
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -81,7 +81,7 @@ export function useDownload() {
   }, [closeStream]);
 
   useEffect(() => {
-    if (!looksLikeYouTube(url)) {
+    if (!looksLikeMedia(url)) {
       lastUrlRef.current = '';
       setInfo(null);
       setError('');
@@ -106,8 +106,8 @@ export function useDownload() {
   }, []);
 
   const download = useCallback(async () => {
-    if (!looksLikeYouTube(url)) {
-      setError('Pega un enlace válido de YouTube.');
+    if (!looksLikeMedia(url)) {
+      setError('Pega un enlace válido de YouTube, Instagram o X.');
       setPhase('error');
       return;
     }
@@ -184,7 +184,7 @@ export function useDownload() {
   }, [closeStream]);
 
   const busy = BUSY.has(phase);
-  const validUrl = looksLikeYouTube(url);
+  const validUrl = looksLikeMedia(url);
 
   return {
     url,

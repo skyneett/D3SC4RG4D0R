@@ -18,7 +18,7 @@ export default function Footer({ onShowCover }) {
               </span>
             </a>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-paper/50">
-              Un libro abierto para guardar audio y video de YouTube. Hecho con yt-dlp, ffmpeg y
+              Un libro abierto para guardar audio y video de YouTube, Instagram y X. Hecho con yt-dlp, ffmpeg y
               tinta.
             </p>
             <p className="mt-4 flex items-center gap-2 font-type text-[9px] uppercase tracking-[0.14em] text-paper/35">

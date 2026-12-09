@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="client/public/assets/og-image.png" alt="El Descargador — Audio y video de YouTube guardados como en un libro antiguo" width="100%" />
+<img src="client/public/assets/og-image.png" alt="El Descargador — Audio y video de YouTube, Instagram y X guardados como en un libro antiguo" width="100%" />
 
 # El Descargador
 
-**Audio y video de YouTube, guardados como en un libro antiguo.**
+**Audio y video de YouTube, Instagram y X, guardados como en un libro antiguo.**
 
-Una aplicación de escritorio para Windows que convierte enlaces de YouTube en archivos MP3 o MP4 con una interfaz editorial, animaciones cuidadas y progreso en tiempo real. Todo ocurre en tu equipo: sin cuentas, sin servidores intermediarios y sin historial.
+Una aplicación de escritorio para Windows que convierte enlaces de YouTube, Instagram y X en archivos MP3 o MP4 con una interfaz editorial, animaciones cuidadas y progreso en tiempo real. Todo ocurre en tu equipo: sin cuentas, sin servidores intermediarios y sin historial.
 
 <br />
 
@@ -62,6 +62,7 @@ También hay una **versión portable** sin instalación: `El-Descargador-Portabl
 
 Una portada que se abre, papel con textura, tipografía editorial, sellos y transiciones pensadas para que descargar no se sienta como usar un formulario.
 
+- **YouTube, Instagram y X** para publicaciones individuales y públicas.
 - **MP3 o MP4** con una sola elección.
 - **Calidades claras**: 320, 192 y 128 kbps para audio; `best`, 1080, 720 y 480 para video.
 - **Progreso real** por SSE: porcentaje, velocidad, ETA y tamaño.
@@ -83,7 +84,7 @@ Una portada que se abre, papel con textura, tipografía editorial, sellos y tran
 | | |
 | --- | --- |
 | **100 % local** | La descarga usa la conexión y la IP de tu equipo. No hay backend propio ni proxy de terceros. |
-| **Sin cuentas** | No hay registro, base de datos, historial ni cookies de YouTube. |
+| **Sin cuentas** | No hay registro, base de datos, historial ni cookies de YouTube, Instagram o X. |
 | **Archivos temporales** | El servidor local borra las descargas a los 10 minutos. |
 | **Cola controlada** | Hasta 2 descargas simultáneas, con límite de tamaño y tiempo. |
 | **Aviso en vivo** | El progreso se escribe en la página sin recargar. |
@@ -93,7 +94,7 @@ Una portada que se abre, papel con textura, tipografía editorial, sellos y tran
 
 ## Cómo funciona
 
-1. Pegas un enlace individual de YouTube y la app pide los metadatos con `yt-dlp --dump-single-json`.
+1. Pegas un enlace individual de YouTube, Instagram o X y la app pide los metadatos con `yt-dlp --dump-single-json`.
 2. Eliges MP3 o MP4, la calidad y el título del archivo.
 3. El servidor local encola el trabajo y ejecuta `yt-dlp`; `ffmpeg` convierte o fusiona el resultado.
 4. El progreso viaja al navegador por Server-Sent Events.
@@ -190,7 +191,7 @@ Los artefactos quedan en `release-app/`:
 
 Formatos: MP3 `320K`, `192K`, `128K`; MP4 `best`, `1080`, `720`, `480`.
 
-Solo se aceptan videos individuales de `youtube.com`, `youtu.be` y `music.youtube.com`. Las listas y los canales se rechazan.
+Solo se aceptan publicaciones individuales de YouTube (`youtube.com`, `youtu.be`, `music.youtube.com`), Instagram (`instagram.com`) y X (`x.com`, `twitter.com`). Se rechazan listas, canales, perfiles y enlaces de otros dominios.
 
 </details>
 
@@ -205,7 +206,7 @@ server/
   index.js                 Express, estáticos y SPA
   routes/download.js       API y SSE
   services/ytdlp.js        Cola, procesos, progreso y archivos
-  utils/validateUrl.js     Validación estricta de YouTube
+  utils/validateUrl.js     Validación estricta de YouTube, Instagram y X
   utils/cleanup.js         Limpieza de temporales
 client/
   src/components/          Interfaz del libro, formulario y secciones
@@ -231,8 +232,10 @@ Probado en Windows x64 con Node.js 22.14, Electron 45.6.0, `yt-dlp 2026.11.23` y
 - `npm run build` termina correctamente.
 - La app empaquetada carga la interfaz desde el servidor local.
 - `/api/health` detecta `yt-dlp` y `ffmpeg` incluidos.
-- `/api/info` devuelve metadatos reales.
-- Descarga MP3 verificada: 304.941 bytes, 19,005542 segundos.
+- `/api/info` devuelve metadatos reales de YouTube, Instagram y X.
+- Descarga MP3 de YouTube verificada: 304.941 bytes, 19,005542 segundos.
+- Descarga MP3 de X verificada: 2.834.852 bytes, 70,797642 segundos.
+- Descarga MP4 de X e Instagram verificada.
 - Instalador NSIS y portable generados.
 
 ---
@@ -241,9 +244,9 @@ Probado en Windows x64 con Node.js 22.14, Electron 45.6.0, `yt-dlp 2026.11.23` y
 
 - No hay cuentas, base de datos ni historial persistente.
 - Los archivos temporales viven en la carpeta de datos de la app y se borran a los 10 minutos.
-- La app no usa servidores propios para descargar: tu equipo habla directamente con YouTube.
-- Solo funciona con videos individuales públicos. Listas, canales, videos privados o con restricción de edad pueden fallar.
-- YouTube puede pedir verificación a algunas IPs. Actualizar `yt-dlp` suele resolverlo; las cookies de cuenta no están soportadas.
+- La app no usa servidores propios para descargar: tu equipo habla directamente con el sitio del enlace.
+- Solo funciona con publicaciones individuales y públicas de YouTube, Instagram y X. Listas, canales, carruseles, publicaciones privadas o con restricción de edad pueden fallar.
+- YouTube, Instagram o X pueden pedir verificación a algunas IPs. Actualizar `yt-dlp` suele resolverlo; las cookies de cuenta no están soportadas.
 
 ## Problemas comunes
 
@@ -251,9 +254,9 @@ Probado en Windows x64 con Node.js 22.14, Electron 45.6.0, `yt-dlp 2026.11.23` y
 
 El ejecutable no está firmado. Pulsa **Más información → Ejecutar de todas formas**. Es la advertencia esperada de SmartScreen, no un error de la app.
 
-**YouTube pide verificación o falla la descarga**
+**El sitio pide verificación o falla la descarga**
 
-Actualiza `yt-dlp` desde una nueva versión o ejecuta `npm run fetch:binaries -- -Force` en desarrollo. Prueba con un video público e individual.
+Actualiza `yt-dlp` desde una nueva versión o ejecuta `npm run fetch:binaries -- -Force` en desarrollo. Prueba con una publicación pública e individual. En Instagram y X, algunas publicaciones están restringidas por audiencia o requieren iniciar sesión; la app no usa cookies.
 
 **El archivo devuelve 410**
 
@@ -271,7 +274,7 @@ Es intencional: Electron usa una sola instancia. La ventana existente se restaur
 
 ## Aviso legal
 
-Descarga solo contenido propio o para el que tengas permiso. Respeta los términos de YouTube y los derechos de autor. Este proyecto no está afiliado a YouTube.
+Descarga solo contenido propio o para el que tengas permiso. Respeta los términos de YouTube, Instagram y X, y los derechos de autor. Este proyecto no está afiliado a esas plataformas.
 
 <div align="center">
 

@@ -41,11 +41,11 @@ export default function UrlInput({
   return (
     <div className="space-y-2">
       <div className="flex items-end justify-between gap-3">
-        <label htmlFor="youtube-url" className="label whitespace-nowrap">
-          Enlace de YouTube
+        <label htmlFor="media-url" className="label whitespace-nowrap">
+          Enlace del video
         </label>
         <span className="hidden font-type text-[10px] uppercase tracking-[0.18em] text-ink/40 sm:inline">
-          youtube.com · youtu.be
+          YouTube · Instagram · X
         </span>
       </div>
 
@@ -55,7 +55,7 @@ export default function UrlInput({
           className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-ink/45"
         />
         <input
-          id="youtube-url"
+          id="media-url"
           type="url"
           inputMode="url"
           autoComplete="off"
@@ -105,7 +105,7 @@ export default function UrlInput({
           </p>
         ) : showError ? (
           <p className="flex items-center gap-1.5 text-wax">
-            <AlertIcon size={14} /> {error || 'Pega un enlace de YouTube válido.'}
+            <AlertIcon size={14} /> {error || 'Pega un enlace válido de YouTube, Instagram o X.'}
           </p>
         ) : inspecting ? (
           <p className="flex items-center gap-2 text-ink-soft">

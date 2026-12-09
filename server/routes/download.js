@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
-import { validateYouTubeUrl } from '../utils/validateUrl.js';
+import { validateMediaUrl } from '../utils/validateUrl.js';
 import {
   TMP_DIR,
   createJob,
@@ -23,14 +23,14 @@ function asyncHandler(fn) {
 }
 
 router.post('/info', asyncHandler(async (req, res) => {
-  const url = validateYouTubeUrl(req.body?.url);
+  const url = validateMediaUrl(req.body?.url);
   if (!url.ok) return res.status(400).json({ error: url.error });
 
   try {
     const info = await dumpInfo(url.url);
     return res.json({
       videoId: info.id,
-      title: info.title || 'Video de YouTube',
+      title: info.title || 'Video',
       duration: Number(info.duration) || 0,
       thumbnail: info.thumbnail || '',
       uploader: info.uploader || info.channel || '',
@@ -43,7 +43,7 @@ router.post('/info', asyncHandler(async (req, res) => {
 }));
 
 router.post('/download', asyncHandler(async (req, res) => {
-  const url = validateYouTubeUrl(req.body?.url);
+  const url = validateMediaUrl(req.body?.url);
   if (!url.ok) return res.status(400).json({ error: url.error });
 
   const format = req.body?.format === 'mp4' ? 'mp4' : 'mp3';

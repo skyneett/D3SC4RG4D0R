@@ -81,7 +81,7 @@ export default function BookCover({ onOpened, playSound }) {
                 <span className="italic">Descargador</span>
               </h1>
               <p className="mt-4 border-y border-gold-soft/25 bg-wood-deep/55 px-3 py-1.5 font-type text-[9px] uppercase tracking-[0.24em] text-gold-soft/80">
-                Audio &amp; video de YouTube
+                Audio &amp; video de YouTube, Instagram y X
               </p>
             </div>
 
