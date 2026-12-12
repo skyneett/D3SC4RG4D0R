@@ -122,6 +122,8 @@ No se abre ningún puerto público. Electron busca un puerto libre y carga la in
 
 No hace falta instalar `yt-dlp` ni `ffmpeg` globalmente: el proyecto los descarga en `resources/bin` con un script.
 
+La app también incluye un botón **Actualizar yt-dlp** en el pie del libro. Descarga la última versión oficial, verifica su SHA-256 y la guarda en la carpeta de datos del usuario, sin pedir permisos de administrador. Si la actualización falla, sigue usando el binario incluido.
+
 ### Poner en marcha
 
 ```powershell
@@ -158,6 +160,7 @@ Los artefactos quedan en `release-app/`:
 | Comando | Qué hace |
 | --- | --- |
 | `npm run dev` | API y cliente en modo desarrollo |
+| `npm run typecheck` | Verifica TypeScript del cliente y JSDoc del servidor |
 | `npm run build` | Compila el cliente con Vite |
 | `npm run start` | Sirve la app compilada con Express |
 | `npm run fetch:binaries` | Descarga Electron, `yt-dlp`, `ffmpeg` y `ffprobe` |
@@ -172,8 +175,8 @@ Los artefactos quedan en `release-app/`:
 | Capa | Tecnología |
 | --- | --- |
 | Escritorio | Electron 45 |
-| Interfaz | React 18, Vite 6, Framer Motion, GSAP, Tone.js |
-| Servidor local | Express 4 |
+| Interfaz | React 18, TypeScript, Vite 6, Framer Motion, GSAP, Tone.js |
+| Servidor local | Express 4 con JSDoc y `checkJs` |
 | Descarga y conversión | `yt-dlp`, `ffmpeg`, `ffprobe` |
 | Progreso | Server-Sent Events |
 | Empaquetado | electron-builder (NSIS + portable) |
@@ -188,6 +191,8 @@ Los artefactos quedan en `release-app/`:
 | `POST` | `/api/download` | Crea un trabajo. Cuerpo: `{ "url", "format", "quality", "title" }` |
 | `GET` | `/api/progress/:id` | Progreso por SSE |
 | `GET` | `/api/file/:id` | Descarga el archivo terminado |
+| `GET` | `/api/tools/ytdlp` | Versión y origen de `yt-dlp` |
+| `POST` | `/api/tools/ytdlp/update` | Descarga y verifica la última versión de `yt-dlp` |
 
 Formatos: MP3 `320K`, `192K`, `128K`; MP4 `best`, `1080`, `720`, `480`.
 
@@ -205,7 +210,9 @@ electron/
 server/
   index.js                 Express, estáticos y SPA
   routes/download.js       API y SSE
+  routes/tools.js          Estado y actualización de yt-dlp
   services/ytdlp.js        Cola, procesos, progreso y archivos
+  services/ytdlpUpdater.js Descarga, verificación SHA-256 y reemplazo
   utils/validateUrl.js     Validación estricta de YouTube, Instagram y X
   utils/cleanup.js         Limpieza de temporales
 client/
@@ -236,7 +243,18 @@ Probado en Windows x64 con Node.js 22.14, Electron 45.6.0, `yt-dlp 2026.11.23` y
 - Descarga MP3 de YouTube verificada: 304.941 bytes, 19,005542 segundos.
 - Descarga MP3 de X verificada: 2.834.852 bytes, 70,797642 segundos.
 - Descarga MP4 de X e Instagram verificada.
+- Actualizador de `yt-dlp` verificado: `2026.11.23` → `2026.12.06` con SHA-256 y reemplazo en la carpeta de usuario.
 - Instalador NSIS y portable generados.
+
+### Checklist para un PC limpio
+
+Esto todavía debe probarse en una VM Windows sin Node.js, Python ni `yt-dlp` instalados:
+
+- Instalar con el `.exe` NSIS o abrir el portable.
+- Comprobar que la app abre y que `/api/health` reporta `yt-dlp` y `ffmpeg`.
+- Descargar un MP3 y un MP4 reales.
+- Probar **Actualizar yt-dlp** desde el pie del libro.
+- Confirmar que Windows SmartScreen solo muestra la advertencia esperada por falta de firma.
 
 ---
 
@@ -256,7 +274,11 @@ El ejecutable no está firmado. Pulsa **Más información → Ejecutar de todas 
 
 **El sitio pide verificación o falla la descarga**
 
-Actualiza `yt-dlp` desde una nueva versión o ejecuta `npm run fetch:binaries -- -Force` en desarrollo. Prueba con una publicación pública e individual. En Instagram y X, algunas publicaciones están restringidas por audiencia o requieren iniciar sesión; la app no usa cookies.
+Usa **Actualizar yt-dlp** en el pie del libro. En desarrollo también puedes ejecutar `npm run fetch:binaries -- -Force`. Prueba con una publicación pública e individual. En Instagram y X, algunas publicaciones están restringidas por audiencia o requieren iniciar sesión; la app no usa cookies.
+
+**Windows no puede verificar el certificado del sitio**
+
+Revisa la fecha y hora de Windows y la inspección SSL del antivirus o proxy. La app no desactiva la verificación de certificados; si el sistema no confía en el sitio, `yt-dlp` tampoco puede conectarse.
 
 **El archivo devuelve 410**
 
