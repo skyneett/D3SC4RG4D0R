@@ -18,6 +18,10 @@ const JOB_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const MP3_QUALITIES = new Set(['320K', '192K', '128K']);
 const MP4_QUALITIES = new Set(['best', '1080', '720', '480']);
 
+/**
+ * @param {(req: import('express').Request, res: import('express').Response, next: import('express').NextFunction) => unknown} fn
+ * @returns {import('express').RequestHandler}
+ */
 function asyncHandler(fn) {
   return (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 }
@@ -46,7 +50,7 @@ router.post('/download', asyncHandler(async (req, res) => {
   const url = validateMediaUrl(req.body?.url);
   if (!url.ok) return res.status(400).json({ error: url.error });
 
-  const format = req.body?.format === 'mp4' ? 'mp4' : 'mp3';
+  const format = /** @type {import('../types.js').JobFormat} */ (req.body?.format === 'mp4' ? 'mp4' : 'mp3');
   const allowed = format === 'mp3' ? MP3_QUALITIES : MP4_QUALITIES;
   const quality = allowed.has(req.body?.quality)
     ? req.body.quality
@@ -84,8 +88,10 @@ router.get('/progress/:id', (req, res) => {
   res.flushHeaders?.();
 
   let closed = false;
+  /** @type {NodeJS.Timeout | null} */
   let heartbeat = null;
 
+  /** @param {import('../types.js').JobState} data */
   const send = (data) => {
     if (closed) return;
     res.write(`data: ${JSON.stringify(data)}\n\n`);
@@ -99,6 +105,7 @@ router.get('/progress/:id', (req, res) => {
     res.end();
   };
 
+  /** @param {import('../types.js').JobState} data */
   const onUpdate = (data) => {
     send(data);
     if (data.status === 'done' || data.status === 'error') {

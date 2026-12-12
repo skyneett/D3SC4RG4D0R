@@ -68,7 +68,15 @@ async function startServer() {
   process.env.TRUST_PROXY = '0';
   process.env.CLIENT_ORIGIN = origin;
   process.env.DOWNLOAD_TMP_DIR = path.join(app.getPath('userData'), 'tmp');
-  process.env.PATH = `${binDir}${path.delimiter}${process.env.PATH || ''}`;
+
+  const updateDir = path.join(app.getPath('userData'), 'bin');
+  try {
+    fs.mkdirSync(updateDir, { recursive: true });
+  } catch {
+    // Si no se puede crear, la app sigue usando el yt-dlp incluido.
+  }
+  process.env.YTDLP_UPDATE_DIR = updateDir;
+  process.env.PATH = `${updateDir}${path.delimiter}${binDir}${path.delimiter}${process.env.PATH || ''}`;
 
   const serverEntry = path.join(app.getAppPath(), 'server', 'index.js');
   await import(pathToFileURL(serverEntry).href);

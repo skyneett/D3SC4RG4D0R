@@ -8,8 +8,10 @@ const TMP_DIR = path.resolve(__dirname, '..', 'tmp');
 const TTL_MS = Math.max(1, Number(process.env.TMP_TTL_MINUTES || 10)) * 60_000;
 const JOB_TTL_MS = TTL_MS + 5 * 60_000;
 
+/** @type {NodeJS.Timeout | null} */
 let timer = null;
 
+/** @returns {Promise<void>} */
 export async function runCleanup() {
   const now = Date.now();
 
@@ -42,6 +44,7 @@ export async function runCleanup() {
   }
 }
 
+/** @returns {() => void} */
 export function startCleanup() {
   if (timer) return () => clearInterval(timer);
   timer = setInterval(() => {

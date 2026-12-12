@@ -12,14 +12,31 @@ const X_HOSTS = new Set(['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com']
 const X_USER = /^[A-Za-z0-9_]{1,15}$/;
 const X_STATUS = /^[0-9]{5,25}$/;
 
+/** @typedef {import('../types.js').ValidationResult} ValidationResult */
+/** @typedef {import('../types.js').MediaKind} MediaKind */
+
+/**
+ * @param {string} error
+ * @returns {ValidationResult}
+ */
 function invalid(error) {
   return { ok: false, error };
 }
 
+/**
+ * @param {string} url
+ * @param {MediaKind} kind
+ * @returns {ValidationResult}
+ */
 function valid(url, kind) {
   return { ok: true, url, kind };
 }
 
+/**
+ * @param {URL} parsed
+ * @param {string} host
+ * @returns {ValidationResult}
+ */
 function validateYouTube(parsed, host) {
   if (host === 'youtu.be' || host === 'www.youtu.be') {
     const id = parsed.pathname.split('/').filter(Boolean)[0] || '';
@@ -47,6 +64,7 @@ function validateYouTube(parsed, host) {
   return valid(`https://www.youtube.com/watch?v=${id}`, 'youtube');
 }
 
+/** @param {URL} parsed @returns {ValidationResult} */
 function validateInstagram(parsed) {
   const parts = parsed.pathname.split('/').filter(Boolean);
   const type = parts[0];
@@ -60,6 +78,7 @@ function validateInstagram(parsed) {
   return valid(`https://www.instagram.com/${canonicalType}/${id}/`, 'instagram');
 }
 
+/** @param {URL} parsed @returns {ValidationResult} */
 function validateX(parsed) {
   const parts = parsed.pathname.split('/').filter(Boolean);
   let id = '';
@@ -80,6 +99,10 @@ function validateX(parsed) {
   return valid(`https://x.com/${canonicalPath}/${id}`, 'x');
 }
 
+/**
+ * @param {unknown} input
+ * @returns {ValidationResult}
+ */
 export function validateMediaUrl(input) {
   if (typeof input !== 'string') {
     return invalid('Pega un enlace de YouTube, Instagram o X.');

@@ -2,16 +2,40 @@ import { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+/** @typedef {import('../types.js').Job} Job */
+/** @typedef {import('../types.js').Binaries} Binaries */
+/** @typedef {import('../types.js').YtdlpInfo} YtdlpInfo */
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const TMP_DIR = process.env.DOWNLOAD_TMP_DIR
   ? path.resolve(process.env.DOWNLOAD_TMP_DIR)
   : path.resolve(__dirname, '..', 'tmp');
 
-export const jobs = new Map();
+const UPDATE_DIR = process.env.YTDLP_UPDATE_DIR
+  ? path.resolve(process.env.YTDLP_UPDATE_DIR)
+  : path.join(process.env.LOCALAPPDATA || os.homedir(), 'El Descargador', 'bin');
+const UPDATE_EXE = path.join(UPDATE_DIR, 'yt-dlp.exe');
+
+export function getYtdlpUpdateDir() {
+  return UPDATE_DIR;
+}
+
+export function getYtdlpCommand() {
+  return UPDATE_EXE && fs.existsSync(UPDATE_EXE) ? UPDATE_EXE : 'yt-dlp';
+}
+
+export function getYtdlpSource() {
+  return UPDATE_EXE && fs.existsSync(UPDATE_EXE) ? 'updated' : 'bundled';
+}
+
+export const jobs = /** @type {Map<string, Job>} */ (new Map());
+/** @type {Job[]} */
 const queue = [];
+/** @type {Set<import('node:child_process').ChildProcess>} */
 const activeChildren = new Set();
 let activeCount = 0;
 
@@ -20,13 +44,19 @@ const MAX_FILESIZE_MB = Math.max(1, Number(process.env.MAX_FILESIZE_MB || 500));
 const JOB_TIMEOUT_MS = Math.max(1, Number(process.env.MAX_DOWNLOAD_MINUTES || 30)) * 60_000;
 const PROBE_TIMEOUT_MS = Math.max(1000, Number(process.env.BIN_PROBE_TIMEOUT_MS || 20_000));
 
+/** @type {{ at: number, value: Binaries | null }} */
 let binCache = { at: 0, value: null };
 
 export async function ensureTmpDir() {
   await fs.promises.mkdir(TMP_DIR, { recursive: true });
 }
 
-function probe(command, args) {
+/**
+ * @param {string} command
+ * @param {string[]} args
+ * @returns {Promise<string | null>}
+ */
+export async function probe(command, args) {
   return new Promise((resolve) => {
     let output = '';
     let settled = false;
@@ -38,6 +68,7 @@ function probe(command, args) {
       return resolve(null);
     }
 
+    /** @param {string | null} value */
     const finish = (value) => {
       if (settled) return;
       settled = true;
@@ -71,13 +102,17 @@ function probe(command, args) {
   });
 }
 
+/**
+ * @param {boolean} [force]
+ * @returns {Promise<Binaries>}
+ */
 export async function getBinaries(force = false) {
   if (!force && binCache.value && Date.now() - binCache.at < 60_000) {
     return binCache.value;
   }
 
   const [ytdlp, ffmpeg] = await Promise.all([
-    probe('yt-dlp', ['--version']),
+    probe(getYtdlpCommand(), ['--version']),
     probe('ffmpeg', ['-version']),
   ]);
 
@@ -91,10 +126,15 @@ export async function getBinaries(force = false) {
   return value;
 }
 
+/** @returns {Binaries | null} */
 export function getBinarySnapshot() {
   return binCache.value;
 }
 
+/**
+ * @param {string} [stderr]
+ * @returns {string}
+ */
 function friendlyYtdlpError(stderr = '') {
   const text = stderr.toLowerCase();
 
@@ -119,6 +159,15 @@ function friendlyYtdlpError(stderr = '') {
   if (text.includes('requested format is not available')) {
     return 'Ese formato no está disponible para este video. Prueba con otra calidad.';
   }
+  if (text.includes('certificate verify failed') || text.includes('untrusted_root') || text.includes('certificate')) {
+    return 'No se pudo verificar el certificado del sitio. Revisa la fecha y hora de Windows, el antivirus o la conexión.';
+  }
+  if (text.includes('http error 403') || text.includes('forbidden')) {
+    return 'El sitio rechazó la solicitud. Espera unos minutos, prueba otra red o actualiza yt-dlp.';
+  }
+  if (text.includes('http error 429') || text.includes('too many requests')) {
+    return 'El sitio limitó las solicitudes. Espera unos minutos antes de reintentar.';
+  }
   if (text.includes('larger than max-filesize')) {
     return 'El archivo supera el tamaño máximo permitido.';
   }
@@ -135,6 +184,12 @@ function friendlyYtdlpError(stderr = '') {
   return 'No se pudo completar la descarga. Revisa el enlace e inténtalo de nuevo.';
 }
 
+/**
+ * @param {string} command
+ * @param {string[]} args
+ * @param {{ timeoutMs?: number, maxBytes?: number }} [options]
+ * @returns {Promise<string>}
+ */
 function collectProcess(command, args, { timeoutMs = 60_000, maxBytes = 30_000_000 } = {}) {
   return new Promise((resolve, reject) => {
     let child;
@@ -148,6 +203,7 @@ function collectProcess(command, args, { timeoutMs = 60_000, maxBytes = 30_000_0
     let stderr = '';
     let settled = false;
 
+    /** @param {Error | null} error @param {string} [value] */
     const finish = (error, value) => {
       if (settled) return;
       settled = true;
@@ -166,7 +222,7 @@ function collectProcess(command, args, { timeoutMs = 60_000, maxBytes = 30_000_0
     }, timeoutMs);
 
     child.on('error', (error) => {
-      if (error.code === 'ENOENT') {
+      if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') {
         finish(new Error('yt-dlp no está instalado o no está en PATH.'));
       } else {
         finish(new Error('No se pudo ejecutar yt-dlp.'));
@@ -200,9 +256,13 @@ function collectProcess(command, args, { timeoutMs = 60_000, maxBytes = 30_000_0
   });
 }
 
+/**
+ * @param {string} url
+ * @returns {Promise<YtdlpInfo>}
+ */
 export async function dumpInfo(url) {
   const stdout = await collectProcess(
-    'yt-dlp',
+    getYtdlpCommand(),
     [
       '--dump-single-json',
       '--no-playlist',
@@ -231,6 +291,7 @@ export async function dumpInfo(url) {
   return data;
 }
 
+/** @param {string} [title] @returns {string} */
 function sanitizeTitle(title) {
   return String(title || '')
     .replace(/[\u0000-\u001f\u007f]/g, '')
@@ -239,6 +300,7 @@ function sanitizeTitle(title) {
     .slice(0, 200);
 }
 
+/** @param {string} [name] @returns {string} */
 function sanitizeFilename(name) {
   const cleaned = String(name || 'descarga')
     .normalize('NFKC')
@@ -252,11 +314,13 @@ function sanitizeFilename(name) {
   return cleaned || 'descarga';
 }
 
+/** @param {string} quality @returns {string} */
 function formatSelector(quality) {
   const cap = quality === 'best' ? '' : `[height<=${quality}]`;
   return `bv*${cap}[ext=mp4]+ba[ext=m4a]/b${cap}[ext=mp4]/bv*${cap}+ba/b${cap}`;
 }
 
+/** @param {Job} job @returns {string[]} */
 function buildArgs(job) {
   const args = [
     '--no-playlist',
@@ -287,6 +351,7 @@ function buildArgs(job) {
   return args;
 }
 
+/** @param {Job} job @returns {import('../types.js').JobState} */
 function snapshot(job) {
   return {
     id: job.id,
@@ -307,24 +372,33 @@ function snapshot(job) {
   };
 }
 
+/** @param {Job} job */
 function emit(job) {
   job.emitter.emit('update', snapshot(job));
 }
 
+/** @param {Job} job */
 export function publicState(job) {
   return snapshot(job);
 }
 
+/** @param {string} id @returns {Job | null} */
 export function getJob(id) {
   return jobs.get(id) || null;
 }
 
+/** @returns {{ active: number, queued: number }} */
 export function queueStats() {
   return { active: activeCount, queued: queue.length };
 }
 
+/**
+ * @param {{ url: string, format: import('../types.js').JobFormat, quality: string, title?: string }} input
+ * @returns {Job}
+ */
 export function createJob({ url, format, quality, title }) {
   const id = crypto.randomUUID();
+  /** @type {Job} */
   const job = {
     id,
     url,
@@ -365,6 +439,7 @@ function pump() {
   }
 }
 
+/** @param {Job} job @param {Partial<Job>} patch */
 function setProgress(job, patch) {
   const now = Date.now();
   const isStageChange = patch.stage && patch.stage !== job.stage;
@@ -378,6 +453,7 @@ function setProgress(job, patch) {
   }
 }
 
+/** @param {Job} job @returns {Promise<{ fullPath: string, size: number, name: string } | null>} */
 async function findOutputFile(job) {
   let entries = [];
   try {
@@ -403,6 +479,7 @@ async function findOutputFile(job) {
   return candidates[0] || null;
 }
 
+/** @param {Job} job @param {unknown} error */
 function failJob(job, error) {
   if (!jobs.has(job.id) || job.status === 'error') return;
   job.status = 'error';
@@ -413,9 +490,10 @@ function failJob(job, error) {
   purgeJob(job).catch(() => {});
 }
 
+/** @param {Job} job @returns {Promise<void>} */
 function runJob(job) {
   return new Promise((resolve) => {
-    if (!jobs.has(job.id)) return resolve();
+    if (!jobs.has(job.id)) return resolve(undefined);
 
     job.status = 'downloading';
     job.stage = 'Preparando el enlace…';
@@ -423,13 +501,13 @@ function runJob(job) {
 
     let child;
     try {
-      child = spawn('yt-dlp', buildArgs(job), {
+      child = spawn(getYtdlpCommand(), buildArgs(job), {
         windowsHide: true,
         stdio: ['ignore', 'pipe', 'pipe'],
       });
     } catch {
       failJob(job, new Error('yt-dlp no está instalado o no está en PATH.'));
-      return resolve();
+      return resolve(undefined);
     }
 
     activeChildren.add(child);
@@ -453,6 +531,7 @@ function runJob(job) {
       }, 5000).unref?.();
     }, JOB_TIMEOUT_MS);
 
+    /** @param {string} line */
     const handleLine = (line) => {
       if (line.startsWith('PROGRESS|')) {
         const [, percent, eta, speed, total] = line.split('|');
@@ -503,12 +582,12 @@ function runJob(job) {
     child.on('error', (error) => {
       activeChildren.delete(child);
       clearTimeout(timer);
-      if (error.code === 'ENOENT') {
+      if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') {
         failJob(job, new Error('yt-dlp no está instalado o no está en PATH.'));
       } else {
         failJob(job, new Error('No se pudo ejecutar yt-dlp.'));
       }
-      resolve();
+      resolve(undefined);
     });
 
     child.on('close', async (code) => {
@@ -517,7 +596,7 @@ function runJob(job) {
 
       if (timedOut) {
         failJob(job, new Error('La descarga superó el tiempo máximo permitido.'));
-        return resolve();
+        return resolve(undefined);
       }
 
       if (code !== 0) {
@@ -525,13 +604,13 @@ function runJob(job) {
           console.error(stderr.trim());
         }
         failJob(job, new Error(friendlyYtdlpError(stderr)));
-        return resolve();
+        return resolve(undefined);
       }
 
       const output = await findOutputFile(job);
       if (!output) {
         failJob(job, new Error('La descarga terminó pero no encontramos el archivo.'));
-        return resolve();
+        return resolve(undefined);
       }
 
       const extension = path.extname(output.name).slice(1).toLowerCase() || job.format;
@@ -547,11 +626,12 @@ function runJob(job) {
       job.speed = '';
       job.finishedAt = Date.now();
       emit(job);
-      resolve();
+      resolve(undefined);
     });
   });
 }
 
+/** @param {Job | null} job */
 export async function purgeJob(job) {
   if (!job) return;
   if (['downloading', 'processing', 'queued'].includes(job.status)) return;

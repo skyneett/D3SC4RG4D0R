@@ -6,6 +6,7 @@ import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import downloadRouter from './routes/download.js';
+import toolsRouter from './routes/tools.js';
 import { ensureTmpDir, getBinaries, killAll } from './services/ytdlp.js';
 import { startCleanup } from './utils/cleanup.js';
 
@@ -60,6 +61,7 @@ const limiter = rateLimit({
 });
 
 app.use('/api', limiter);
+app.use('/api', toolsRouter);
 app.use('/api', downloadRouter);
 
 app.use('/api', (_req, res) => {
@@ -91,7 +93,8 @@ app.use((req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada.' });
 });
 
-app.use((error, _req, res, _next) => {
+/** @type {import('express').ErrorRequestHandler} */
+const errorHandler = (error, _req, res, _next) => {
   if (error?.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'El cuerpo de la solicitud no es JSON válido.' });
   }
@@ -101,7 +104,9 @@ app.use((error, _req, res, _next) => {
 
   console.error(error);
   return res.status(500).json({ error: 'Error interno del servidor.' });
-});
+};
+
+app.use(errorHandler);
 
 await ensureTmpDir();
 startCleanup();
@@ -120,6 +125,7 @@ const server = app.listen(PORT, async () => {
 
 let closing = false;
 
+/** @param {string} signal */
 function shutdown(signal) {
   if (closing) return;
   closing = true;
