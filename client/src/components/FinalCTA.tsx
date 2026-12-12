@@ -1,7 +1,7 @@
-import { asset } from '../lib/assets.js';
-import { ArrowRightIcon, BookOpenIcon } from './Icons.jsx';
-import { FrameCorners } from './Ornaments.jsx';
-import WaxSeal from './WaxSeal.jsx';
+import { asset } from '../lib/assets';
+import { ArrowRightIcon, BookOpenIcon } from './Icons';
+import { FrameCorners } from './Ornaments';
+import WaxSeal from './WaxSeal';
 
 export default function FinalCTA() {
   return (

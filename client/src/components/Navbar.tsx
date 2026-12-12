@@ -1,5 +1,5 @@
-import { DownloadIcon, VolumeOffIcon, VolumeOnIcon } from './Icons.jsx';
-import WaxSeal from './WaxSeal.jsx';
+import { DownloadIcon, VolumeOffIcon, VolumeOnIcon } from './Icons';
+import WaxSeal from './WaxSeal';
 
 const LINKS = [
   { href: '#como-funciona', label: 'Cómo funciona' },
@@ -7,7 +7,12 @@ const LINKS = [
   { href: '#testimonios', label: 'Testimonios' },
 ];
 
-export default function Navbar({ soundEnabled, onToggleSound }) {
+interface NavbarProps {
+  soundEnabled: boolean;
+  onToggleSound: () => void;
+}
+
+export default function Navbar({ soundEnabled, onToggleSound }: NavbarProps) {
   return (
     <header className="fixed inset-x-0 top-0 z-40 h-20 border-b border-gold/30 bg-[#FFF7ED]/80 shadow-[0_1px_2px_rgba(0,0,0,0.05)] backdrop-blur-xl">
       <div className="mx-auto flex h-full max-w-book items-center justify-between gap-4 px-4 sm:px-6">

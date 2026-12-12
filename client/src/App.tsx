@@ -2,15 +2,15 @@ import { useCallback, useLayoutEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useReducedMotion } from 'framer-motion';
-import { useSound } from './hooks/useSound.js';
-import Author from './components/Author.jsx';
-import BookCover from './components/BookCover.jsx';
-import FinalCTA from './components/FinalCTA.jsx';
-import Footer from './components/Footer.jsx';
-import Hero from './components/Hero.jsx';
-import HowItWorks from './components/HowItWorks.jsx';
-import Navbar from './components/Navbar.jsx';
-import Testimonials from './components/Testimonials.jsx';
+import { useSound } from './hooks/useSound';
+import Author from './components/Author';
+import BookCover from './components/BookCover';
+import FinalCTA from './components/FinalCTA';
+import Footer from './components/Footer';
+import Hero from './components/Hero';
+import HowItWorks from './components/HowItWorks';
+import Navbar from './components/Navbar';
+import Testimonials from './components/Testimonials';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -53,7 +53,7 @@ export default function App() {
     if (!opened || reduced || typeof window === 'undefined') return undefined;
 
     const context = gsap.context(() => {
-      gsap.utils.toArray('[data-reveal]').forEach((element) => {
+      gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((element) => {
         gsap.fromTo(
           element,
           { autoAlpha: 0, y: 34 },

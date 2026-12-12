@@ -1,24 +1,41 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchInfo, startDownload, subscribeProgress } from '../lib/api.js';
-import { looksLikeMedia } from '../lib/media.js';
+import { fetchInfo, startDownload, subscribeProgress } from '../lib/api';
+import { looksLikeMedia } from '../lib/media';
+import type {
+  DownloadFormat,
+  DownloadQuality,
+  JobState,
+  MediaInfo,
+  Mp3Quality,
+  Mp4Quality,
+  Phase,
+} from '../types/media';
 
-const DEFAULT_MP3 = '320K';
-const DEFAULT_MP4 = 'best';
-const BUSY = new Set(['inspecting', 'starting', 'downloading']);
+const DEFAULT_MP3: Mp3Quality = '320K';
+const DEFAULT_MP4: Mp4Quality = 'best';
+const BUSY: ReadonlySet<Phase> = new Set<Phase>(['inspecting', 'starting', 'downloading']);
+
+function messageOf(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === 'AbortError';
+}
 
 export function useDownload() {
   const [url, setUrlState] = useState('');
-  const [format, setFormatState] = useState('mp3');
-  const [quality, setQuality] = useState(DEFAULT_MP3);
-  const [phase, setPhase] = useState('idle');
-  const [info, setInfo] = useState(null);
-  const [job, setJob] = useState(null);
+  const [format, setFormatState] = useState<DownloadFormat>('mp3');
+  const [quality, setQuality] = useState<DownloadQuality>(DEFAULT_MP3);
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [info, setInfo] = useState<MediaInfo | null>(null);
+  const [job, setJob] = useState<JobState | null>(null);
   const [error, setError] = useState('');
 
-  const phaseRef = useRef(phase);
+  const phaseRef = useRef<Phase>(phase);
   const mountedRef = useRef(false);
-  const abortRef = useRef(null);
-  const streamRef = useRef(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const streamRef = useRef<(() => void) | null>(null);
   const lastUrlRef = useRef('');
 
   useEffect(() => {
@@ -40,7 +57,7 @@ export function useDownload() {
     streamRef.current = null;
   }, []);
 
-  const inspect = useCallback(async (target) => {
+  const inspect = useCallback(async (target: string): Promise<MediaInfo | null> => {
     if (!target || !looksLikeMedia(target)) return null;
 
     abortRef.current?.abort();
@@ -59,17 +76,17 @@ export function useDownload() {
       setPhase('ready');
       return data;
     } catch (caught) {
-      if (controller.signal.aborted || caught?.name === 'AbortError') return null;
+      if (controller.signal.aborted || isAbortError(caught)) return null;
       if (!mountedRef.current) return null;
 
       setInfo(null);
-      setError(caught?.message || 'No se pudo leer el enlace.');
+      setError(messageOf(caught, 'No se pudo leer el enlace.'));
       setPhase('error');
       return null;
     }
   }, []);
 
-  const setUrl = useCallback((value) => {
+  const setUrl = useCallback((value: string) => {
     closeStream();
     abortRef.current?.abort();
     lastUrlRef.current = '';
@@ -100,7 +117,7 @@ export function useDownload() {
     return () => clearTimeout(timer);
   }, [url, inspect]);
 
-  const setFormat = useCallback((next) => {
+  const setFormat = useCallback((next: DownloadFormat) => {
     setFormatState(next);
     setQuality(next === 'mp3' ? DEFAULT_MP3 : DEFAULT_MP4);
   }, []);
@@ -168,7 +185,7 @@ export function useDownload() {
     } catch (caught) {
       if (!mountedRef.current) return;
       setPhase('error');
-      setError(caught?.message || 'No se pudo iniciar la descarga.');
+      setError(messageOf(caught, 'No se pudo iniciar la descarga.'));
     }
   }, [url, info, format, quality, inspect, closeStream]);
 

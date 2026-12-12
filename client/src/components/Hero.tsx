@@ -1,15 +1,20 @@
 import { useEffect, useRef } from 'react';
-import { useDownload } from '../hooks/useDownload.js';
-import DownloadPanel from './DownloadPanel.jsx';
-import FormatToggle from './FormatToggle.jsx';
-import { CheckIcon, DownloadIcon, ShieldIcon } from './Icons.jsx';
-import { Divider } from './Ornaments.jsx';
-import PageSpread from './PageSpread.jsx';
-import UrlInput from './UrlInput.jsx';
+import type { SoundKind } from '../hooks/useSound';
+import { useDownload } from '../hooks/useDownload';
+import DownloadPanel from './DownloadPanel';
+import FormatToggle from './FormatToggle';
+import { CheckIcon, DownloadIcon, ShieldIcon } from './Icons';
+import { Divider } from './Ornaments';
+import PageSpread from './PageSpread';
+import UrlInput from './UrlInput';
 
-export default function Hero({ playSound }) {
+interface HeroProps {
+  playSound?: (kind?: SoundKind) => void;
+}
+
+export default function Hero({ playSound }: HeroProps) {
   const download = useDownload();
-  const panelRef = useRef(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
   const {
     url,

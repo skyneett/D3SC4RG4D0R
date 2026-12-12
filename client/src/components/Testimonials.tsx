@@ -1,4 +1,4 @@
-import { StarRow } from './Ornaments.jsx';
+import { StarRow } from './Ornaments';
 
 const QUOTES = [
   {

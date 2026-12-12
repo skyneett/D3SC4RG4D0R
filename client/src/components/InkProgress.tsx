@@ -1,6 +1,11 @@
-import { InkDrop } from './Ornaments.jsx';
+import type { JobState } from '../types/media';
+import { InkDrop } from './Ornaments';
 
-export default function InkProgress({ job }) {
+interface InkProgressProps {
+  job?: JobState | null;
+}
+
+export default function InkProgress({ job }: InkProgressProps) {
   const progress = Math.max(0, Math.min(100, Number(job?.progress) || 0));
   const display = Math.round(progress);
   const status = job?.status || 'queued';

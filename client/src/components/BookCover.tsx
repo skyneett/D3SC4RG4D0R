@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { KeyIcon } from './Icons.jsx';
-import { Fleuron } from './Ornaments.jsx';
-import WaxSeal from './WaxSeal.jsx';
+import type { SoundKind } from '../hooks/useSound';
+import { KeyIcon } from './Icons';
+import { Fleuron } from './Ornaments';
+import WaxSeal from './WaxSeal';
 
-export default function BookCover({ onOpened, playSound }) {
+interface BookCoverProps {
+  onOpened: () => void;
+  playSound?: (kind?: SoundKind) => void;
+}
+
+export default function BookCover({ onOpened, playSound }: BookCoverProps) {
   const [opening, setOpening] = useState(false);
-  const openButtonRef = useRef(null);
+  const openButtonRef = useRef<HTMLButtonElement | null>(null);
   const reduced = useReducedMotion();
 
   useEffect(() => {
@@ -14,7 +20,7 @@ export default function BookCover({ onOpened, playSound }) {
   }, []);
 
   useEffect(() => {
-    function onKeyDown(event) {
+    function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();
         onOpened();

@@ -1,5 +1,5 @@
-import { ClockIcon, DownloadIcon, LinkIcon, MusicIcon } from './Icons.jsx';
-import { Divider, FrameCorners } from './Ornaments.jsx';
+import { ClockIcon, DownloadIcon, LinkIcon, MusicIcon } from './Icons';
+import { Divider, FrameCorners } from './Ornaments';
 
 const STEPS = [
   {

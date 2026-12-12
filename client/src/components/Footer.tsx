@@ -1,8 +1,13 @@
-import { ArrowRightIcon, ClockIcon, ShieldIcon } from './Icons.jsx';
-import { Divider, Fleuron } from './Ornaments.jsx';
-import WaxSeal from './WaxSeal.jsx';
+import { ArrowRightIcon, ClockIcon, ShieldIcon } from './Icons';
+import { Divider, Fleuron } from './Ornaments';
+import ToolUpdater from './ToolUpdater';
+import WaxSeal from './WaxSeal';
 
-export default function Footer({ onShowCover }) {
+interface FooterProps {
+  onShowCover: () => void;
+}
+
+export default function Footer({ onShowCover }: FooterProps) {
   return (
     <footer className="border-t border-gold/25 bg-wood-deep/55 px-4 pb-8 pt-12 sm:px-6">
       <div className="mx-auto max-w-book">
@@ -43,6 +48,7 @@ export default function Footer({ onShowCover }) {
             <p className="mt-3 text-sm leading-relaxed text-paper/50">
               No alojamos contenido. Descarga solo material que tengas derecho a usar.
             </p>
+            <ToolUpdater />
             <button
               type="button"
               onClick={onShowCover}

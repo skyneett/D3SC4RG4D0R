@@ -1,4 +1,11 @@
-export default function PageSpread({ left, right }) {
+import type { ReactNode } from 'react';
+
+interface PageSpreadProps {
+  left: ReactNode;
+  right: ReactNode;
+}
+
+export default function PageSpread({ left, right }: PageSpreadProps) {
   return (
     <div className="relative mx-auto w-full max-w-book">
       <div

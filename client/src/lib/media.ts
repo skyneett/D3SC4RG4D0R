@@ -7,17 +7,17 @@ const X_HOSTS = ['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com'];
 const X_USER = /^[A-Za-z0-9_]{1,15}$/;
 const X_STATUS = /^[0-9]{5,25}$/;
 
-function firstSegment(pathname) {
+function firstSegment(pathname: string): string {
   return pathname.split('/').filter(Boolean)[0] || '';
 }
 
-function looksLikeInstagram(parsed) {
+function looksLikeInstagram(parsed: URL): boolean {
   if (!INSTAGRAM_HOSTS.includes(parsed.hostname.toLowerCase())) return false;
   const parts = parsed.pathname.split('/').filter(Boolean);
   return INSTAGRAM_TYPES.includes(parts[0]) && INSTAGRAM_ID.test(parts[1] || '');
 }
 
-function looksLikeX(parsed) {
+function looksLikeX(parsed: URL): boolean {
   if (!X_HOSTS.includes(parsed.hostname.toLowerCase())) return false;
   const parts = parsed.pathname.split('/').filter(Boolean);
 
@@ -28,11 +28,11 @@ function looksLikeX(parsed) {
   return parts.length >= 3 && X_USER.test(parts[0]) && parts[1] === 'status' && X_STATUS.test(parts[2] || '');
 }
 
-export function looksLikeMedia(value) {
+export function looksLikeMedia(value: unknown): boolean {
   const raw = String(value || '').trim();
   if (!raw) return false;
 
-  let parsed;
+  let parsed: URL;
   try {
     parsed = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
   } catch {

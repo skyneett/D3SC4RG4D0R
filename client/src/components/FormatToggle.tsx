@@ -1,23 +1,41 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { FilmIcon, MusicIcon } from './Icons.jsx';
+import type { ComponentType } from 'react';
+import type { DownloadFormat, DownloadQuality, Mp3Quality, Mp4Quality } from '../types/media';
+import { FilmIcon, MusicIcon } from './Icons';
 
-export const MP3_QUALITIES = [
+type QualityOption<T extends string> = { value: T; label: string };
+type IconComponent = ComponentType<{ size?: number; className?: string }>;
+
+export const MP3_QUALITIES: ReadonlyArray<QualityOption<Mp3Quality>> = [
   { value: '320K', label: '320 kbps · alta' },
   { value: '192K', label: '192 kbps · media' },
   { value: '128K', label: '128 kbps · ligera' },
 ];
 
-export const MP4_QUALITIES = [
+export const MP4_QUALITIES: ReadonlyArray<QualityOption<Mp4Quality>> = [
   { value: 'best', label: 'Mejor disponible' },
   { value: '1080', label: '1080p · full' },
   { value: '720', label: '720p · nítida' },
   { value: '480', label: '480p · ligera' },
 ];
 
-const TABS = [
+const TABS: ReadonlyArray<{
+  id: DownloadFormat;
+  label: string;
+  hint: string;
+  Icon: IconComponent;
+}> = [
   { id: 'mp3', label: 'MP3', hint: 'solo audio', Icon: MusicIcon },
   { id: 'mp4', label: 'MP4', hint: 'audio + video', Icon: FilmIcon },
 ];
+
+interface FormatToggleProps {
+  format: DownloadFormat;
+  onFormat: (format: DownloadFormat) => void;
+  quality: DownloadQuality;
+  onQuality: (quality: DownloadQuality) => void;
+  disabled?: boolean;
+}
 
 export default function FormatToggle({
   format,
@@ -25,9 +43,10 @@ export default function FormatToggle({
   quality,
   onQuality,
   disabled = false,
-}) {
+}: FormatToggleProps) {
   const reduced = useReducedMotion();
-  const options = format === 'mp3' ? MP3_QUALITIES : MP4_QUALITIES;
+  const options: ReadonlyArray<QualityOption<DownloadQuality>> =
+    format === 'mp3' ? MP3_QUALITIES : MP4_QUALITIES;
 
   return (
     <div className="space-y-4">
@@ -91,7 +110,7 @@ export default function FormatToggle({
         <select
           id="quality"
           value={quality}
-          onChange={(event) => onQuality(event.target.value)}
+          onChange={(event) => onQuality(event.target.value as DownloadQuality)}
           disabled={disabled}
           className="select-vintage"
         >

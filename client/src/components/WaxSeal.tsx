@@ -1,6 +1,16 @@
 import { useId } from 'react';
 
-const TONES = {
+type Tone = 'wax' | 'error' | 'gold';
+
+interface Palette {
+  start: string;
+  middle: string;
+  end: string;
+  ink: string;
+  ring: string;
+}
+
+const TONES: Record<Tone, Palette> = {
   wax: {
     start: '#B4463F',
     middle: '#8B2E2E',
@@ -24,13 +34,21 @@ const TONES = {
   },
 };
 
+interface WaxSealProps {
+  label?: string;
+  size?: number;
+  tone?: Tone;
+  className?: string;
+  animate?: boolean;
+}
+
 export default function WaxSeal({
   label = 'D',
   size = 96,
   tone = 'wax',
   className = '',
   animate = false,
-}) {
+}: WaxSealProps) {
   const rawId = useId();
   const id = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
   const palette = TONES[tone] || TONES.wax;

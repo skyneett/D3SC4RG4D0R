@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { PolySynth } from 'tone';
 
 const STORAGE_KEY = 'eldescargador:sound';
-let tonePromise = null;
+export type SoundKind = 'tap' | 'success' | 'error' | 'open';
+let tonePromise: Promise<typeof import('tone')> | null = null;
 
-function loadTone() {
+function loadTone(): Promise<typeof import('tone')> {
   if (!tonePromise) tonePromise = import('tone');
   return tonePromise;
 }
@@ -18,7 +20,7 @@ function readPreference() {
 
 export function useSound() {
   const [enabled, setEnabled] = useState(readPreference);
-  const synthRef = useRef(null);
+  const synthRef = useRef<PolySynth | null>(null);
 
   useEffect(() => {
     return () => {
@@ -44,7 +46,7 @@ export function useSound() {
     return synthRef.current;
   }, []);
 
-  const play = useCallback(async (kind = 'tap') => {
+  const play = useCallback(async (kind: SoundKind = 'tap') => {
     if (!enabled) return;
 
     try {

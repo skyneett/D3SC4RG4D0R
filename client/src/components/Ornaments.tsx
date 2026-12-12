@@ -1,4 +1,9 @@
-export function Fleuron({ className = '', size = 64 }) {
+interface OrnamentProps {
+  className?: string;
+  size?: number;
+}
+
+export function Fleuron({ className = '', size = 64 }: OrnamentProps) {
   return (
     <svg
       width={size}
@@ -32,7 +37,7 @@ export function Fleuron({ className = '', size = 64 }) {
   );
 }
 
-export function Divider({ className = '', tone = 'gold' }) {
+export function Divider({ className = '', tone = 'gold' }: OrnamentProps & { tone?: 'gold' | 'dark' }) {
   const color = tone === 'dark' ? 'text-paper/60' : 'text-gold';
   return (
     <div className={`flex items-center gap-3 ${color} ${className}`} aria-hidden="true">
@@ -43,7 +48,7 @@ export function Divider({ className = '', tone = 'gold' }) {
   );
 }
 
-export function CornerOrnament({ className = '', size = 64 }) {
+export function CornerOrnament({ className = '', size = 64 }: OrnamentProps) {
   return (
     <svg
       width={size}
@@ -77,7 +82,7 @@ export function CornerOrnament({ className = '', size = 64 }) {
   );
 }
 
-export function FrameCorners({ className = '', size = 54 }) {
+export function FrameCorners({ className = '', size = 54 }: OrnamentProps) {
   return (
     <div className={`pointer-events-none absolute inset-0 ${className}`} aria-hidden="true">
       <CornerOrnament size={size} className="absolute left-2 top-2 text-gold/60" />
@@ -88,7 +93,7 @@ export function FrameCorners({ className = '', size = 54 }) {
   );
 }
 
-export function StarRow({ count = 5, className = '' }) {
+export function StarRow({ count = 5, className = '' }: OrnamentProps & { count?: number }) {
   return (
     <div className={`flex items-center gap-1 text-gold ${className}`} aria-label={`${count} de 5 estrellas`}>
       {Array.from({ length: count }).map((_, index) => (
@@ -100,7 +105,7 @@ export function StarRow({ count = 5, className = '' }) {
   );
 }
 
-export function InkDrop({ className = '' }) {
+export function InkDrop({ className = '' }: OrnamentProps) {
   return (
     <span className={`ink-loader ${className}`} aria-hidden="true" />
   );

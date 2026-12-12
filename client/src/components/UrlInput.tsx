@@ -1,6 +1,18 @@
 import { useState } from 'react';
-import { AlertIcon, CheckIcon, LinkIcon, PasteIcon, XIcon } from './Icons.jsx';
-import { InkDrop } from './Ornaments.jsx';
+import type { KeyboardEvent } from 'react';
+import type { Phase } from '../types/media';
+import { AlertIcon, CheckIcon, LinkIcon, PasteIcon, XIcon } from './Icons';
+import { InkDrop } from './Ornaments';
+
+interface UrlInputProps {
+  value: string;
+  onChange: (value: string) => void;
+  onSubmit?: () => void;
+  disabled?: boolean;
+  phase?: Phase;
+  valid?: boolean;
+  error?: string;
+}
 
 export default function UrlInput({
   value,
@@ -10,7 +22,7 @@ export default function UrlInput({
   phase = 'idle',
   valid = false,
   error = '',
-}) {
+}: UrlInputProps) {
   const [pasteError, setPasteError] = useState('');
   const [pasting, setPasting] = useState(false);
 
@@ -31,7 +43,7 @@ export default function UrlInput({
     }
   }
 
-  function handleKeyDown(event) {
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'Enter') {
       event.preventDefault();
       if (!disabled) onSubmit?.();

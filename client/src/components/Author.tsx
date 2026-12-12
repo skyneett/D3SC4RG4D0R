@@ -1,7 +1,7 @@
-import { asset } from '../lib/assets.js';
-import { BookOpenIcon, ClockIcon, ShieldIcon } from './Icons.jsx';
-import { Divider, Fleuron } from './Ornaments.jsx';
-import WaxSeal from './WaxSeal.jsx';
+import { asset } from '../lib/assets';
+import { BookOpenIcon, ClockIcon, ShieldIcon } from './Icons';
+import { Divider, Fleuron } from './Ornaments';
+import WaxSeal from './WaxSeal';
 
 const NOTES = [
   {

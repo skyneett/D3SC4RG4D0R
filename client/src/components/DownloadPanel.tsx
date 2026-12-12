@@ -1,7 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { fileUrl } from '../lib/api.js';
-import { asset } from '../lib/assets.js';
-import { formatBytes, formatDuration } from '../lib/format.js';
+import type { ReactNode } from 'react';
+import type { DownloadFormat, DownloadQuality, JobState, MediaInfo, Phase } from '../types/media';
+import { fileUrl } from '../lib/api';
+import { asset } from '../lib/assets';
+import { formatBytes, formatDuration } from '../lib/format';
 import {
   AlertIcon,
   ArrowRightIcon,
@@ -10,19 +12,26 @@ import {
   FilmIcon,
   MusicIcon,
   YoutubeIcon,
-} from './Icons.jsx';
-import InkProgress from './InkProgress.jsx';
-import { Divider, Fleuron, InkDrop } from './Ornaments.jsx';
-import WaxSeal from './WaxSeal.jsx';
+} from './Icons';
+import InkProgress from './InkProgress';
+import { Divider, Fleuron, InkDrop } from './Ornaments';
+import WaxSeal from './WaxSeal';
 
-function qualityLabel(format, quality) {
+function qualityLabel(format: DownloadFormat, quality: DownloadQuality): string {
   if (format === 'mp3') {
     return quality === '320K' ? '320 kbps' : quality.replace('K', ' kbps');
   }
   return quality === 'best' ? 'Mejor disponible' : `${quality}p`;
 }
 
-function Preview({ info, format, quality, compact = false }) {
+interface PreviewProps {
+  info: MediaInfo | null;
+  format: DownloadFormat;
+  quality: DownloadQuality;
+  compact?: boolean;
+}
+
+function Preview({ info, format, quality, compact = false }: PreviewProps) {
   const title = info?.title || 'Video';
   const uploader = info?.uploader || 'Autor';
   const duration = formatDuration(info?.duration);
@@ -155,7 +164,13 @@ function InspectingPanel() {
   );
 }
 
-function ReadyPanel({ info, format, quality }) {
+interface PreviewPanelProps {
+  info: MediaInfo | null;
+  format: DownloadFormat;
+  quality: DownloadQuality;
+}
+
+function ReadyPanel({ info, format, quality }: PreviewPanelProps) {
   return (
     <div className="flex h-full flex-col gap-5">
       <div className="flex items-center justify-between">
@@ -187,7 +202,7 @@ function ReadyPanel({ info, format, quality }) {
   );
 }
 
-function StartingPanel({ info, format, quality }) {
+function StartingPanel({ info, format, quality }: PreviewPanelProps) {
   return (
     <div className="flex h-full flex-col gap-5">
       <div className="flex items-center justify-between">
@@ -206,7 +221,11 @@ function StartingPanel({ info, format, quality }) {
   );
 }
 
-function DownloadingPanel({ info, job, format, quality }) {
+interface DownloadingPanelProps extends PreviewPanelProps {
+  job: JobState | null;
+}
+
+function DownloadingPanel({ info, job, format, quality }: DownloadingPanelProps) {
   return (
     <div className="flex h-full flex-col gap-5">
       <div className="flex items-center justify-between">
@@ -218,15 +237,21 @@ function DownloadingPanel({ info, job, format, quality }) {
 
       <Preview info={info} format={format} quality={quality} compact />
 
-      <InkProgress job={job || { status: 'queued', progress: 0 }} />
+      <InkProgress job={job || { id: '', status: 'queued', progress: 0 }} />
     </div>
   );
 }
 
-function DonePanel({ info, job, format, quality, onReset }) {
+interface DonePanelProps extends PreviewPanelProps {
+  job: JobState | null;
+  onReset: () => void;
+}
+
+function DonePanel({ info, job, format, quality, onReset }: DonePanelProps) {
   const title = job?.title || info?.title || 'Tu archivo';
   const size = formatBytes(job?.size);
   const filename = job?.filename || '';
+  const href = job?.id ? fileUrl(job.id) : '';
 
   return (
     <div className="flex h-full flex-col items-center justify-center gap-5 text-center">
@@ -247,14 +272,17 @@ function DonePanel({ info, job, format, quality, onReset }) {
       </div>
 
       <div className="w-full max-w-sm space-y-2">
-        <a
-          href={fileUrl(job.id)}
-          download={filename || undefined}
-          className="btn btn-primary w-full py-4"
-        >
-          <DownloadIcon size={18} />
-          Guardar archivo
-        </a>
+        {href ? (
+          <a href={href} download={filename || undefined} className="btn btn-primary w-full py-4">
+            <DownloadIcon size={18} />
+            Guardar archivo
+          </a>
+        ) : (
+          <button type="button" disabled className="btn btn-primary w-full py-4">
+            <DownloadIcon size={18} />
+            Guardar archivo
+          </button>
+        )}
         <button type="button" onClick={onReset} className="btn btn-ghost w-full">
           Descargar otro
         </button>
@@ -273,7 +301,13 @@ function DonePanel({ info, job, format, quality, onReset }) {
   );
 }
 
-function ErrorPanel({ error, onRetry, onReset }) {
+interface ErrorPanelProps {
+  error: string;
+  onRetry: () => void;
+  onReset: () => void;
+}
+
+function ErrorPanel({ error, onRetry, onReset }: ErrorPanelProps) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-5 text-center">
       <WaxSeal label="!" tone="error" size={104} animate />
@@ -305,6 +339,17 @@ function ErrorPanel({ error, onRetry, onReset }) {
   );
 }
 
+interface DownloadPanelProps {
+  phase: Phase;
+  info: MediaInfo | null;
+  job: JobState | null;
+  error: string;
+  format: DownloadFormat;
+  quality: DownloadQuality;
+  onReset: () => void;
+  onRetry: () => void;
+}
+
 export default function DownloadPanel({
   phase,
   info,
@@ -314,10 +359,10 @@ export default function DownloadPanel({
   quality,
   onReset,
   onRetry,
-}) {
+}: DownloadPanelProps) {
   const reduced = useReducedMotion();
 
-  let content = null;
+  let content: ReactNode = null;
 
   if (phase === 'inspecting') content = <InspectingPanel />;
   else if (phase === 'ready') content = <ReadyPanel info={info} format={format} quality={quality} />;
